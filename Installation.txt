@@ -1,6 +1,8 @@
 MC & NPC ambient voice subtitles (AmbientVoiceSubtitles 1.1)
 ===========================================================================
 
+**English** · Chinese version: 安装说明.txt
+
 Floating subtitles above the player character and NPCs for their ambient voice
 lines ("barks") in Risen.
 The plugin ships no text of its own: it reads the game's own
