@@ -1,118 +1,138 @@
-AmbientVoiceSubtitles v1.0 — NPC ambient voice subtitles
-========================================================
+MC & NPC ambient voice subtitles (AmbientVoiceSubtitles 1.1)
+===========================================================================
 
-An ASI plugin for Risen (2009): NPCs say a few words in passing (a "bark" — they
-spot you, tell you to put your weapon away, complain about the weather...). The
-game plays the voice line but shows no text. This plugin puts that line above the
-speaker's head as a subtitle for a few seconds.
-
-The plugin ships no text of its own — it reads the game's own
-data\compiled\strings.pak and follows the language selected in the game options.
-So after installing, the subtitles are in whatever language the game is set to:
-run a translation patch and you see the patched text.
-
-Chinese version of this file: 安装说明.txt
+Floating subtitles above the player character and NPCs for their ambient voice
+lines ("barks") in Risen.
+The plugin ships no text of its own: it reads the game's own
+data\compiled\strings.pak and follows the language selected in the game options,
+so a translation patch also shows its text.
 
 
-Requirements
+WHAT'S NEW IN 1.1
+-----------------
+- Complete subtitle coverage. 1.0 only captured the voice channel, so dialogue
+  the game plays through the sound channel had no subtitles at all; 1.1 also
+  hooks the sound playback layer, and those lines now show subtitles.
+- Subtitle duration now matches the voice automatically. Three adjustable values
+  are new: minimum on-screen time, maximum on-screen time and extra linger time.
+  They keep a line from flashing by, from staying too long, and from
+  disappearing before the voice ends.
+- The Steam public beta branch is supported by the same .asi; the plugin detects
+  the game modules and writes which version it found to the log.
+- Crashes and hangs are written to a report (AmbientVoiceSubtitles_crash.log,
+  with a stack trace), so there is evidence when something goes wrong.
+- Quieter logs: DebugLog=0 by default (key lines only, file size kept in check);
+  set DebugLog=1 to record every detail when something needs investigating.
+
+
+REQUIREMENTS
 ------------
-- Risen (2009), Steam version. Only tested against the current default Steam
-  build (the 2009 original and the public beta branch were not tested).
-- An ASI loader in the game's bin folder (a d3d9.dll based on Ultimate ASI
-  Loader). Download: https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases
-  If you already run other ASI plugins you have it — nothing more to install.
+- Risen, Steam version. Tested only on the current default Steam build
+  and the public beta branch
+  (Steam -> Risen -> Properties -> Betas -> publicbeta). The 2009 original was
+  not tested.
+- Built on Ultimate ASI Loader: the game's bin folder needs a 64-bit ASI loader
+  dll, such as d3d9.dll.
+  https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases
 
 
-Installation
+INSTALLATION
 ------------
-1. Copy the whole bin folder from the zip into the game's bin folder, e.g.
+1. Copy the bin folder from this zip into the game's bin folder, e.g.
    ...\Steam\steamapps\common\Risen\bin
-   It should look like this:
-       bin\d3d9.dll                              (ASI loader, yours)
-       bin\AmbientVoiceSubtitles.asi             (this plugin)
-       bin\AmbientVoiceSubtitles.ini             (config)
-2. Edit AmbientVoiceSubtitles.ini to change anything. The settings apply within
-   2 seconds after you save the file — no restart, no reloading the map.
+2. Make sure the 64-bit ASI loader dll is there. Start the game. Done.
+3. Edit AmbientVoiceSubtitles.ini to change settings. Saved changes apply
+   automatically - no restart, no reloading a save.
 
 
-Configuration (AmbientVoiceSubtitles.ini)
------------------------------------------
-Every key is documented in the file, in both English and Chinese. The ones
-people change most:
+Result:
 
-  Enabled         master switch: 1 = on, 0 = off (temporarily disable without
-                  deleting the file)
-  Language        auto = follow the game language (recommended)
-                  or force one: English / German / French / Italian /
-                  Spanish / Polish / Russian, or a raw column name such as
-                  French_Text (for unofficial language patches)
-  HeightCm        subtitle height (centimetres). 230 = 2.30 m above the NPC's
-                  head
-  DurationMs      how long one line stays (milliseconds). 3000 = 3 seconds
-  FadeMs          fade-out duration (milliseconds): how long the text takes to
-                  turn transparent before it disappears; 0 = no fade
-  DistanceFade    1 = fade out when the speaker is far away
-  FadeStartM      distance (m) where fading starts
-  FadeEndM        distance (m) beyond which the text is not drawn at all
-  MaxMessages     max lines on screen at once (1-8)
-  Color           text colour, 8-digit AARRGGBB, the first two digits are alpha
-                  (FF = opaque, 00 = fully transparent, and fully transparent is
-                  drawn as black by the game)
-                  a 6-digit RGB value works too, FF is added automatically
-                  examples: white FFFFFF / crimson DC143C / dark orange FF8C00 /
-                  pale yellow FFFFCC
+    bin\d3d9.dll                       ASI loader (64-bit; can be binkw64.dll/dinput8/
+                                       dsound/etc.)
+    bin\AmbientVoiceSubtitles.asi      this plugin
+    bin\AmbientVoiceSubtitles.ini      config
+
+If AmbientVoiceSubtitles.ini is missing, the plugin writes the default one next
+to the .asi on the next launch. An existing .ini is never overwritten.
 
 
-Language support
-----------------
-The subtitle is read from the column that matches the game's voice language, so
-English, German, French, Italian, Spanish, Polish and Russian all work out of the
-box.
+CONFIGURATION
+-------------
+All settings live in AmbientVoiceSubtitles.ini; every key has a bilingual
+comment.
 
-Chinese patches usually replace the English column: in that case set the game
-language to English (or leave Language=auto) and the subtitles appear in Chinese.
-If a patch adds a new column instead, put that column name into Language=, e.g.
-Language=Chinese_Text. If the name is misspelled or the column does not exist,
-the subtitles fall back to the English column (the log then says
-PAK column ... missing, fallback English_Text).
+    Enabled         1 = on, 0 = off (master switch)
+    Language        auto = follow the game's voice language (recommended). You
+                    can also change to English / German / French / Italian / Spanish
+                    / Polish / Russian, or write a column name such as
+                    French_Text
+    HeightCm        height above the speaker's head, in centimetres
+                    (230 = 2.30 m)
+    MinDurationMs   minimum time a line stays on screen (ms). 0 = no minimum
+    MaxDurationMs   maximum time a line stays on screen (ms). 0 = no cap
+    DurationTailMs  extra time after the voice ends (ms)
+    FadeMs          fade-out time (ms). 0 = no fade, it just vanishes
+    DistanceFade    1 = enable distance fading, 0 = disable this feature
+    FadeStartM      distance where fading starts (metres)
+    FadeEndM        distance where the text is completely hidden (metres)
+    MaxMessages     max lines on screen at once (1-8)
+    Color           AARRGGBB; a 6-digit RRGGBB value also works
+    DebugLog        0 = key lines only (keeps the file small), 1 = every detail
+                    (for troubleshooting)
+    ExitCrashLog    1 = write the crash at game exit (for troubleshooting)
 
 
-Known limitations
+CHECKING IT WORKS
+-----------------
+The plugin writes bin\AmbientVoiceSubtitles.log. After a session, look for:
+
+    === AmbientVoiceSubtitles v61 loaded pid=... ===
+    layout: stable              (or publicbeta)
+    PAK loaded: N keys, column=English_Text
+    selfcheck: ===== N ok, 0 warn, 0 fail =====
+
+v61 is the internal build number; the release is version 1.1. The self-check runs
+after the hooks are installed, after the first subtitle is drawn, and after every
+ini reload; a fail line just above the summary says what is wrong.
+
+With DebugLog=0 the log keeps only key lines and is trimmed to the newest
+1 MB / 5000 lines once it passes 1.2 MB / 6000 lines. With DebugLog=1 every
+detail is recorded (hard cap 128 MB).
+
+If the game crashes or hangs, bin\AmbientVoiceSubtitles_crash.log gets a report
+(2 MB cap). If there is no log file at all, it means the plugin was never loaded: check
+the ASI loader in bin folder.
+
+
+REPORTING BUGS
+--------------
+- Nexus Mods, comments / bugs section:
+  https://www.nexusmods.com/risen/mods/76
+- GitHub issue:
+  https://github.com/vimove/Risen-AmbientVoiceSubtitles/issues
+
+If you hit a problem, set DebugLog=1 in the ini, run the game again and do what
+triggered it. Please attach bin\AmbientVoiceSubtitles.log and
+AmbientVoiceSubtitles_crash.log. The logs are sanitized when written and the
+source is public on GitHub, so attaching them does not leak personal
+information. Screenshots are welcome too. It also helps to tell us: which game
+build you run (Steam default, publicbeta or another), whether a translation
+patch is installed and which version, and your OS version and bitness.
+
+
+KNOWN LIMITATIONS
 -----------------
 - At most 8 lines on screen at once.
-- The speaker is matched by "started talking within the last 1.5 s and is the
-  nearest such NPC". Two NPCs in the same area saying the same line at the same
-  time can make the subtitle appear over the wrong one.
-- A few lines have no matching text in the game data and are skipped silently.
+- The speaker is matched as "started talking within the last 1.5 s and is the
+  nearest such entity"; two people saying the same line at the same time can
+  make the subtitle appear over the other one.
+- A few lines have no matching text row in the game data and are skipped
+  silently.
+- A few lines have a voice/subtitle mismatch. That is not a bug: the original
+  game has the same issue.
 
 
-Uninstalling
-------------
-Delete bin\AmbientVoiceSubtitles.asi. bin\AmbientVoiceSubtitles.ini and
-bin\AmbientVoiceSubtitles.log can be deleted as well.
-
-
-If it does not work
--------------------
-The plugin writes a log to bin\AmbientVoiceSubtitles.log (it is appended to, so
-the newest run is at the end of the file). If no subtitles show up, read that
-file first:
-- the first line, "=== AmbientVoiceSubtitles v20 loaded ... ===": the plugin
-  loaded. `v20` is the development iteration number, not the mod's version (the
-  release is version 1.0); a log that says `v20` is current.
-- "PAK loaded: N keys, column=...": the game text was read; check that the column
-  is the language you expect.
-- "PAK not found" or a very small number of keys: strings.pak could not be read
-  (if a translation patch is installed, make sure data\compiled\strings.pak is
-  the patched one).
-- no log file at all: the plugin was never loaded; check that the ASI loader
-  (d3d9.dll) in bin is working.
-
-When reporting a problem, paste the relevant lines of
-AmbientVoiceSubtitles.log — it makes things much easier to diagnose.
-
-
-Source code
------------
-The project is open source; maintainers, bug fixes and features are welcome.
-Build instructions and the code layout are in README.md and the docs folder.
+UNINSTALL
+---------
+Delete AmbientVoiceSubtitles.asi from bin. You can also delete the matching .ini,
+.log and _crash.log if you like.

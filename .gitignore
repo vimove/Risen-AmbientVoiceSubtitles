@@ -1,0 +1,20 @@
+# build output
+build/
+*.asi
+*.dll
+*.exp
+*.lib
+*.obj
+*.pdb
+*.ilk
+
+# release packages
+*.zip
+
+# editor / OS noise
+Thumbs.db
+desktop.ini
+*.swp
+
+# plugin runtime files (never committed)
+AmbientVoiceSubtitles.log

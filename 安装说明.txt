@@ -1,94 +1,116 @@
-NPC随口台词头顶字幕（AmbientVoiceSubtitles v1.0）
-=================================================
+主角和NPC随口台词头顶字幕（AmbientVoiceSubtitles 1.1）
+==============================================================
 
-给《Risen》（崛起，2009）的 ASI 插件：NPC 路过时随口说的台词（俗称 bark，比如
-发现你、叫你放下武器、抱怨天气），游戏本身只有配音、没有字幕，这个插件把这些
-台词以文字形式显示在说话者头顶几秒。
-
-插件本身不带任何文本 —— 它直接读游戏自己的 data\compiled\strings.pak，
-并跟随你在游戏选项里选的语言。所以装完之后，游戏设成什么语言，字幕就是什么语言；
-装了汉化的玩家，看到的就是中文。
+给《Risen》里的主角和NPC在头顶显示随口台词（bark）的字幕。
+文本不是插件自带的，它直接读游戏自己的 data\compiled\strings.pak，跟随游戏选项里选的语言，
+所以装了汉化补丁也能正常显示中文。
 
 
-运行要求
+1.1 更新了什么
+--------------
+- 补全所有字幕。1.0 只抓取语音（voice）通道，游戏按音效（sound）播放的那部分对话完全没有字幕；
+  1.1 把音效播放层也接上了，这部分现在可以正常显示字幕。
+- 字幕时长自动匹配语音时长。同时新增可调整的最短显示时长、最长显示时长、额外停留时长三个值，
+  避免字幕一闪而过、显示时间过长以及话没说完字幕先消失。
+- 兼容 Steam 版 publicbeta 分支，同一个 .asi 通吃；插件按游戏模块识别版本，并写进日志。
+- 崩溃和卡死会写报告（AmbientVoiceSubtitles_crash.log，含调用栈），出问题有据可查。
+- 日志更安静：默认 DebugLog=0，只记关键行并且会控制文件体积；有异常需要排查时再设
+  DebugLog=1，记全部明细。
+
+
+环境要求
 --------
-- 《Risen》（2009）Steam 版。只在当前 Steam 版本上测试过（原版 / publicbeta 未测）。
-- 游戏 bin 目录里要有 ASI Loader（一个基于 Ultimate ASI Loader 的 d3d9.dll）。
-  下载地址：https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases
-  如果你已经装过别的 ASI 插件，那说明已经有了，不用再装。
+- 《Risen》Steam 版。只在当前默认 Steam 公开版和 publicbeta 分支
+  （Steam→Risen→属性→游戏版本及测试版→publicbeta）上实测过。2009 年原版没测。
+- 基于 Ultimate ASI Loader 开发，游戏 bin 目录里需要有 ASI Loader 的 64 位 dll 文件，
+  如 d3d9.dll。
+  https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases
 
 
 安装
 ----
-1. 把压缩包里的 bin 文件夹整个拷进游戏的 bin 目录，例如
+1. 把压缩包里的 bin 目录整个拷进游戏的 bin 目录，例如
    ...\Steam\steamapps\common\Risen\bin
-   拷完应该是这样：
-       bin\d3d9.dll                              （ASI Loader，你原有的）
-       bin\AmbientVoiceSubtitles.asi             （本插件）
-       bin\AmbientVoiceSubtitles.ini             （配置文件）
-2. 想改设置就编辑 AmbientVoiceSubtitles.ini。保存后最多 2 秒自动生效，
-   不用重启游戏、不用重进地图。
+2. 确保有 ASI Loader 的 64 位 dll 文件。启动游戏，完事。
+3. 想改设置就编辑 AmbientVoiceSubtitles.ini。保存后自动生效，无需重启游戏，不用重进存档。
 
 
-配置项（AmbientVoiceSubtitles.ini）
-----------------------------------
-文件里每一项都有中英双语注释，最常改的几个：
+装完是这样：
 
-  Enabled         总开关：1 = 开启，0 = 关闭（不删文件就能临时停用）
-  Language        auto = 跟随游戏语言（推荐）
-                  也可以强制指定：English / German / French / Italian /
-                  Spanish / Polish / Russian，或直接写列名（如 French_Text，
-                  用于非官方语言补丁）
-  HeightCm        字幕高度（厘米）。230 = NPC 头顶上方 2.30 米
-  DurationMs      一句字幕停留多久（毫秒）。3000 = 3 秒
-  FadeMs          淡入 / 淡出时长（毫秒）
-  DistanceFade    1 = 说话者离得远时字幕淡出
-  FadeStartM      多少米开始淡出
-  FadeEndM        多少米之后完全不显示
-  MaxMessages     同屏最多几行（1–8）
-  Color           文字颜色，8 位 AARRGGBB，前两位是透明度
-                  （FF = 不透明，00 = 全透明，全透明时游戏会显示为黑色）
-                  也可以只写 6 位 RGB，程序自动补 FF
-                  例：纯白 FFFFFF / 深红 DC143C / 深橙色 FF8C00 / 淡黄 FFFFCC
+    bin\d3d9.dll                       ASI Loader（64 位的，也可以是其他名字的）
+    bin\AmbientVoiceSubtitles.asi      本插件
+    bin\AmbientVoiceSubtitles.ini      配置
+
+如果 AmbientVoiceSubtitles.ini 不存在，插件下次启动时会在 .asi 旁边写一份默认的。
+已有的 ini 一律不会被覆盖。
 
 
-语言支持
---------
-字幕取的是与游戏语音语言对应的那一列，所以英文、德文、法文、意大利文、西班牙文、
-波兰文、俄文都能直接用。
+配置
+----
+所有设置都在 AmbientVoiceSubtitles.ini 里，每个键都有中英双语注释。
 
-汉化补丁通常是替换英文列：这种情况把游戏语言设成英文（或者 Language=auto）即可，
-字幕会自动显示中文。如果某个补丁是新增了一列，就把那个列名填进 Language=，
-例如 Language=Chinese_Text。
+    Enabled         1 = 开，0 = 关（总开关）
+    Language        auto = 跟随游戏语音语言（推荐）。也可强制 English / German /
+                    French / Italian / Spanish / Polish / Russian，或直接写
+                    列名，例如 French_Text
+    HeightCm        字幕离说话者头顶多高，厘米（230 = 2.30 米）
+    MinDurationMs   一条字幕最短停留多久（毫秒）。0 = 不设最短
+    MaxDurationMs   一条字幕最长停留多久（毫秒）。0 = 不设上限
+    DurationTailMs  语音结束后的额外停留（毫秒）
+    FadeMs          淡出时长（毫秒）。0 = 不淡出、直接消失
+    DistanceFade    1 = 启用距离淡出，0 = 关闭此功能
+    FadeStartM      开始淡出的距离（米）
+    FadeEndM        完全不显示的距离（米）
+    MaxMessages     同屏最多几条（1~8）
+    Color           AARRGGBB；只写 6 位 RRGGBB 也行
+    DebugLog        0 = 只记关键行（会控制体积），1 = 全部明细（排查用）
+    ExitCrashLog    1 = 游戏关闭时那个无害崩溃也写报告（仅排查用）
+
+
+怎么确认它在工作
+----------------
+插件会写 bin\AmbientVoiceSubtitles.log。跑完一局找这几行：
+
+    === AmbientVoiceSubtitles v61 loaded pid=... ===
+    layout: stable              （或 publicbeta）
+    PAK loaded: N keys, column=English_Text
+    selfcheck: ===== N ok, 0 warn, 0 fail =====
+
+v61 是内部构建号，对外发布版本是 1.1。自检会在钩子装好后、第一次真的画出字之后、
+以及每次 ini 热重载之后各跑一次；汇总行紧挨着的上面如果有 fail 行，就是那一项有问题。
+
+DebugLog=0 时日志只留关键行，并且超过 1.2MB / 6000 行就裁到最新 1MB / 5000 行；
+DebugLog=1 记全部明细（硬上限 128MB）。
+
+游戏如果崩溃或卡死，bin\AmbientVoiceSubtitles_crash.log 里会有报告（上限 2MB）。
+如果完全没有日志文件，说明插件没被加载：检查 bin 里的 ASI Loader。
+
+
+报 bug
+------
+- Q 群内直接反馈，群号：481714376
+- Nexus Mods 评论 / bug 区留言:
+  https://www.nexusmods.com/risen/mods/76
+- GitHub 提交 issue:
+  https://github.com/vimove/Risen-AmbientVoiceSubtitles/issues
+
+如发现问题，请在 ini 中把 DebugLog 设置为 1 再运行一遍游戏，测试你遇到问题的地方。
+反馈时附上 bin\AmbientVoiceSubtitles.log、AmbientVoiceSubtitles_crash.log 也一起附上。
+所有 log 在记录时已自动脱敏，源码在 GitHub 上公开可查，不用担心附 log 时会泄露个人信息；
+如有截图也可一并附上。也可补充其他信息帮助诊断问题，如玩的是什么版本，Steam 公开版、
+publicbeta 或是其他版本；有没有装汉化补丁，装的哪个版本；用的多少位、什么版本的系统。
 
 
 已知限制
 --------
-- 同屏最多 8 行字幕。
-- 台词靠「最近 1.5 秒内开始说话、且距离最近」来匹配 NPC。两个 NPC 在同一区域
-  同时说同一句台词时，字幕可能显示在其中一个人头上。
-- 极少数台词在游戏数据里没有对应文本，会被静默跳过。
+- 同屏最多显示 8 条。
+- 说话者按「1.5 秒内开始说话、且是最近的这样一个实体」匹配。两个人站在同一处说同一句时，
+  字幕可能跑到另一个人头上。
+- 个别台词在游戏数据里没有对应文本，会被静默跳过。
+- 个别台词语音和字幕对不上，这不是 BUG，原版也有这个问题。
 
 
 卸载
 ----
-删掉 bin\AmbientVoiceSubtitles.asi 即可。bin\AmbientVoiceSubtitles.ini 和
-bin\AmbientVoiceSubtitles.log 也可以一并删掉。
-
-
-出问题了怎么查
---------------
-插件会在 bin\AmbientVoiceSubtitles.log 里记日志。如果字幕不显示，先看这个文件：
-- 有「PAK loaded: N keys, column=...」：说明已经读到游戏文本，看 column 是不是
-  你想要的语种。
-- 有「PAK not found」或 keys 很少：说明读不到 strings.pak（装了汉化包的话，
-  确认 data\compiled\strings.pak 是汉化后的那个）。
-- 文件没生成：说明插件没被加载，检查 bin 里的 ASI Loader（d3d9.dll）是否正常。
-
-汇报问题时，把 AmbientVoiceSubtitles.log 里的相关几行一起贴上，会好查很多。
-
-
-源码
-----
-本项目源码公开，欢迎接手维护、修 bug、加功能。构建方法和代码结构见仓库里的
-README.md 与 docs 目录。
+卸载：删掉 bin 目录里的 AmbientVoiceSubtitles.asi 就行。对应 ini、log 和 crashlog
+也可以顺手删掉。
